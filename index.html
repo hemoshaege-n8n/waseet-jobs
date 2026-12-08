@@ -1,196 +1,797 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>التقديم للعمل - شركة وسيط الشرق للخدمات اللوجستية</title>
-  <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #f3f5f8; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1e293b; }
-    .container { background: #ffffff; max-width: 520px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); overflow: hidden; }
-    .header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 28px 20px; text-align: center; }
-    .header h1 { margin: 0 0 8px; font-size: 22px; }
-    .header p { margin: 0; font-size: 14px; opacity: 0.9; }
-    .content { padding: 24px; }
-    .app-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-    .app-btn { padding: 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; text-align: center; }
-    .app-btn:hover { border-color: #2563eb; background: #eff6ff; }
-    .app-btn.active { border-color: #2563eb; background: #2563eb; color: #fff; }
-    .notice-box { background: #fef3c7; border-right: 4px solid #f59e0b; padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; line-height: 1.6; color: #92400e; }
-    .terms-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; line-height: 1.7; }
-    .terms-box ul { padding-right: 20px; margin: 8px 0 14px; }
-    .agree-btn { width: 100%; padding: 12px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    .agree-btn:hover { background: #059669; }
-    .form-group { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
-    input, select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    input:focus, select:focus { outline: none; border-color: #2563eb; }
-    .submit-btn { width: 100%; padding: 14px; background: #1e3a8a; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .hidden { display: none; }
-    .success-box { text-align: center; padding: 20px 10px; }
-    .success-box h2 { color: #059669; margin-bottom: 10px; }
-    .map-btn { display: inline-block; margin-top: 14px; padding: 12px 24px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; }
-  </style>
-</head>
-<body>
-
-<div class="container">
-  <div class="header">
-    <h1>شركة وسيط الشرق للخدمات اللوجستية</h1>
-    <p>بوابة التوظيف السريع للمناديب (نينجا - كيتا)</p>
-  </div>
-
-  <div class="content" id="mainSection">
-    <label style="text-align:center; font-size:16px; margin-bottom:12px;">اختر التطبيق الذي ترغب بالعمل فيه:</label>
-    <div class="app-selector">
-      <button type="button" class="app-btn" id="btnNinja" onclick="selectApp('ninja')">🚚 تطبيق نينجا</button>
-      <button type="button" class="app-btn" id="btnKeeta" onclick="selectApp('keeta')">🛵 تطبيق كيتا</button>
-    </div>
-
-    <!-- قسم شروط نينجا -->
-    <div id="ninjaTermsSection" class="terms-box hidden">
-      <strong>📋 شروط العمل في تطبيق نينجا:</strong>
-      <ul>
-        <li>امتلاك سيارة ورخصة قيادة سارية، أو إقامة ورخصة قيادة سارية المفعول.</li>
-        <li>التارقت الشهري: 460 طلب خلال 28 يوم عمل.</li>
-        <li>ساعات العمل: 14 ساعة يومياً (وبحد أدنى 12 ساعة).</li>
-      </ul>
-      <button type="button" class="agree-btn" onclick="showNinjaForm()">✅ موافق على الشروط وأرغب بالتقديم</button>
-    </div>
-
-    <!-- تنبيه كيتا -->
-    <div id="keetaNoticeSection" class="notice-box hidden">
-      <strong>⚠️ تنبيه هام:</strong> العمل في تطبيق <strong>كيتا</strong> مخصص لنقل الكفالة فقط، <strong>ويتطلب الحضور إلى المكتب للمعاينة وإكمال الإجراءات</strong>. يُرجى تعبئة البيانات التالية بدقة:
-    </div>
-
-    <!-- نموذج أسئلة نينجا -->
-    <form id="ninjaForm" class="hidden" onsubmit="submitForm(event, 'نينجا')">
-      <div class="form-group">
-        <label>الاسم الثلاثي *</label>
-        <input type="text" id="n_name" required placeholder="أدخل اسمك الكامل">
-      </div>
-      <div class="form-group">
-        <label>رقم الجوال (واتساب) *</label>
-        <input type="tel" id="n_phone" required placeholder="05XXXXXXXX" dir="ltr">
-      </div>
-      <div class="form-group">
-        <label>هل الإقامة سارية؟ *</label>
-        <select id="n_iqama" required>
-          <option value="">-- اختر الإجابة --</option>
-          <option value="نعم، سارية">نعم، سارية</option>
-          <option value="لا، منتهية">لا، منتهية</option>
-          <option value="مواطن / لا ينطبق">مواطن / لا ينطبق</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>هل رخصة القيادة سارية؟ *</label>
-        <select id="n_license" required>
-          <option value="">-- اختر الإجابة --</option>
-          <option value="نعم، سارية">نعم، سارية</option>
-          <option value="لا، منتهية / لا يوجد">لا، منتهية / لا يوجد</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>هل سبق لك العمل في تطبيقات التوصيل؟ *</label>
-        <select id="n_exp" required>
-          <option value="">-- اختر الإجابة --</option>
-          <option value="نعم، لدي خبرة سابقة">نعم، لدي خبرة سابقة</option>
-          <option value="لا، جديد في المجال">لا، جديد في المجال</option>
-        </select>
-      </div>
-      <button type="submit" class="submit-btn" id="n_submit">إرسال الطلب واستلام موقع المكتب</button>
-    </form>
-
-    <!-- نموذج أسئلة كيتا -->
-    <form id="keetaForm" class="hidden" onsubmit="submitForm(event, 'كيتا')">
-      <div class="form-group">
-        <label>الاسم الثلاثي *</label>
-        <input type="text" id="k_name" required placeholder="أدخل اسمك الكامل">
-      </div>
-      <div class="form-group">
-        <label>رقم الجوال (واتساب) *</label>
-        <input type="tel" id="k_phone" required placeholder="05XXXXXXXX" dir="ltr">
-      </div>
-      <div class="form-group">
-        <label>المهنة في الإقامة *</label>
-        <input type="text" id="k_job" required placeholder="مثال: سائق خاص / عامل / مندوب...">
-      </div>
-      <div class="form-group">
-        <label>عدد نقلات الكفالة السابقة *</label>
-        <select id="k_transfers" required>
-          <option value="">-- اختر العدد --</option>
-          <option value="0 (لم أنقل سابقاً)">0 (لم أنقل سابقاً)</option>
-          <option value="نقلة واحدة (1)">نقلة واحدة (1)</option>
-          <option value="نقلتان (2)">نقلتان (2)</option>
-          <option value="3 نقلات فأكثر">3 نقلات فأكثر</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>تاريخ انتهاء الإقامة *</label>
-        <input type="date" id="k_expiry" required>
-      </div>
-      <div class="form-group">
-        <label>نوع رخصة القيادة *</label>
-        <select id="k_license" required>
-          <option value="">-- اختر نوع الرخصة --</option>
-          <option value="رخصة خاصة">رخصة خاصة</option>
-          <option value="رخصة نقل خفيف">رخصة نقل خفيف</option>
-          <option value="أخرى / لا يوجد">أخرى / لا يوجد</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>الجنسية *</label>
-        <input type="text" id="k_nat" required placeholder="أدخل جنسيتك">
-      </div>
-      <div class="form-group">
-        <label>هل سبق لك العمل في تطبيق كيتا؟ *</label>
-        <select id="k_exp" required>
-          <option value="">-- اختر الإجابة --</option>
-          <option value="نعم، عملت في كيتا سابقاً">نعم، عملت في كيتا سابقاً</option>
-          <option value="لا، لم أعمل في كيتا">لا، لم أعمل في كيتا</option>
-        </select>
-      </div>
-      <button type="submit" class="submit-btn" id="k_submit">إرسال الطلب واستلام موقع المكتب</button>
-    </form>
-  </div>
-
-  <!-- شاشة النجاح -->
-  <div class="content success-box hidden" id="successSection">
-    <h2>✅ تم إرسال طلبك بنجاح!</h2>
-    <p>تم إرسال رسالة إلى رقم جوالك عبر الواتساب تحتوي على موقع المكتب للمعاينة.</p>
-    <p style="font-size:14px; color:#475569;">🏢 العنوان: برج الحكمة - الدور الثالث - مكتب 12 (وسيط الشرق)</p>
-    <a href="https://goo.gl" target="_blank" class="map-btn">📍 فتح موقع المكتب على الخريطة</a>
-  </div>
-</div>
-
-<script>
-  // ضع رابط Production URL من عقدة Webhook في n8n هنا:
-  const WEBHOOK_URL = "https://ibrahim-system.fr-5.instapods.app/webhook/81eb1be4-fe3f-4ad9-9e43-721433b062f5";
-
-  function selectApp(app) {
-    document.getElementById('btnNinja').classList.remove('active');
-    document.getElementById('btnKeeta').classList.remove('active');
-    document.getElementById('ninjaTermsSection').classList.add('hidden');
-    document.getElementById('ninjaForm').classList.add('hidden');
-    document.getElementById('keetaNoticeSection').classList.add('hidden');
-    document.getElementById('keetaForm').classList.add('hidden');
-
-    if (app === 'ninja') {
-      document.getElementById('btnNinja').classList.add('active');
-      document.getElementById('ninjaTermsSection').classList.remove('hidden');
-    } else {
-      document.getElementById('btnKeeta').classList.add('active');
-      document.getElementById('keetaNoticeSection').classList.remove('hidden');
-      document.getElementById('keetaForm').classList.remove('hidden');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجّل كمندوب توصيل – وسيط الشرق للخدمات اللوجستية</title>
+<meta name="description" content="قدّم الآن للعمل كمندوب توصيل مع نينجا أو كيتا أو تويو عبر مؤسسة وسيط الشرق للخدمات اللوجستية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1b2b42;
+    --bg: #f4f2ef;
+    --surface: #ffffff;
+    --ink: #172131;
+    --muted: #5d6573;
+    --line: #ddd6cf;
+    --primary: #1b2b42;
+    --primary-ink: #ffffff;
+    --accent: #c59d84;
+    --accent-soft: #f6ede7;
+    --focus: #1b2b42;
+    --danger: #b3261e;
+    --ok: #1b7f4b;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1622;
+      --surface: #16243a;
+      --ink: #eef0f4;
+      --muted: #a3acba;
+      --line: #2b3b55;
+      --primary: #c59d84;
+      --primary-ink: #1b2b42;
+      --accent-soft: #223149;
+      --focus: #c59d84;
+      --danger: #ff8a80;
+      --ok: #5fd39a;
+      color-scheme: dark;
     }
   }
 
-  function showNinjaForm() {
-    document.getElementById('ninjaTermsSection').classList.add('hidden');
-    document.getElementById('ninjaForm').classList.remove('hidden');
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 16px; line-height: 1.7;
   }
 
-  function formatSaudiPhone(phone) {
-    let clean = phone.replace(/[^\d]/g, '');
-    if (clean.startsWith('05')) clean = '966' + clean.substring(1);
+  .brand {
+    background: var(--navy);
+    border-bottom: 3px solid var(--accent);
+    text-align: center;
+    padding: 12px 16px 14px;
+  }
+  .langbar { display: flex; justify-content: flex-end; gap: 6px; max-width: 560px; margin: 0 auto 6px; }
+  .langbar button {
+    font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+    padding: 4px 14px; border-radius: 999px; min-height: 34px;
+    background: transparent; color: #fff; border: 1.5px solid var(--accent);
+  }
+  .langbar button[aria-pressed="true"] { background: var(--accent); color: var(--navy); }
+  .langbar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .brand img { display: block; margin: 0 auto; width: 230px; max-width: 70%; height: auto; }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: 26px 18px 56px; }
+  h1 { font-size: 1.7rem; line-height: 1.4; margin: 0 0 8px; font-weight: 700; }
+  .lead { margin: 0 0 22px; color: var(--muted); }
+
+  .switch {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 6px; margin-bottom: 18px;
+  }
+  .switch button {
+    font: inherit; font-weight: 600; border: 0; cursor: pointer;
+    padding: 12px 6px; border-radius: 10px; background: transparent; color: var(--muted);
+    transition: background .15s, color .15s;
+  }
+  .switch button[aria-selected="true"] { background: var(--primary); color: var(--primary-ink); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 18px; }
+
+  .notice {
+    background: var(--accent-soft); border-inline-start: 4px solid var(--accent);
+    border-radius: 8px; padding: 12px 14px; margin: 0 0 20px; font-size: .95rem;
+  }
+  .notice strong, .notice span.t { display: block; }
+  .notice strong { margin-bottom: 2px; }
+  .notice ul { margin: 6px 0 0; padding-inline-start: 20px; }
+  .notice li { margin-bottom: 2px; }
+
+  .field { margin-bottom: 18px; border: 0; padding: 0; min-width: 0; }
+  label, legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  input[type="text"], input[type="tel"], input[type="date"], select {
+    width: 100%; font: inherit; color: inherit;
+    background: var(--bg); border: 1.5px solid var(--line);
+    border-radius: 10px; padding: 12px 14px; min-height: 48px;
+  }
+  input[type="tel"] { direction: ltr; text-align: left; }
+  html[dir="rtl"] input[type="tel"] { text-align: right; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible,
+  .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .error { color: var(--danger); font-size: .9rem; margin-top: 4px; }
+  .invalid input[type="text"], .invalid input[type="tel"], .invalid input[type="date"], .invalid select { border-color: var(--danger); }
+
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { position: relative; flex: 1 1 100px; }
+  .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip span {
+    display: block; text-align: center; padding: 12px 10px; min-height: 48px;
+    border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg);
+    font-weight: 500; transition: background .15s, border-color .15s;
+  }
+  .chip input:checked + span { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 700; }
+
+  .btn {
+    display: block; width: 100%; font: inherit; font-weight: 700; font-size: 1.05rem; text-align: center;
+    border: 0; border-radius: 12px; padding: 14px; min-height: 52px; cursor: pointer; text-decoration: none;
+    background: var(--primary); color: var(--primary-ink);
+  }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+  .btn.secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--primary); }
+  .btn.wa { margin-top: 12px; background: #1f8f4e; color: #fff; }
+
+  [hidden] { display: none !important; }
+
+  .status { margin-top: 16px; padding: 14px; border-radius: 10px; font-weight: 500; }
+  .status.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .status.err { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .status.warn { background: var(--accent-soft); color: var(--ink); }
+
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  footer { margin-top: 26px; text-align: center; color: var(--muted); font-size: .85rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="brand">
+  <div class="langbar" role="group" aria-label="Language / اللغة">
+    <button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button>
+    <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+  </div>
+  <img src="__LOGO__" alt="" data-i18n-alt="brandAlt" width="287" height="163">
+</div>
+
+<div class="wrap">
+  <h1 data-i18n="h1"></h1>
+  <p class="lead" data-i18n="lead"></p>
+
+  <div class="switch" role="tablist" data-i18n-aria="tabsLabel">
+    <button type="button" role="tab" id="tab-ninja" aria-selected="true" aria-controls="panel-ninja" data-company="ninja" data-i18n="tab.ninja"></button>
+    <button type="button" role="tab" id="tab-keeta" aria-selected="false" aria-controls="panel-keeta" data-company="keeta" data-i18n="tab.keeta"></button>
+    <button type="button" role="tab" id="tab-toyou" aria-selected="false" aria-controls="panel-toyou" data-company="toyou" data-i18n="tab.toyou"></button>
+  </div>
+
+  <section class="card" id="panel-ninja" role="tabpanel" aria-labelledby="tab-ninja">
+    <form id="form-ninja" novalidate></form>
+  </section>
+
+  <section class="card" id="panel-toyou" role="tabpanel" aria-labelledby="tab-toyou" hidden>
+    <form id="form-toyou" novalidate></form>
+  </section>
+
+  <section class="card" id="panel-keeta" role="tabpanel" aria-labelledby="tab-keeta" hidden>
+    <form id="form-keeta" novalidate>
+      <div class="trap" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="notice">
+        <strong data-i18n="keeta.noticeTitle"></strong>
+        <span class="t" data-i18n="keeta.notice"></span>
+      </div>
+
+      <div class="field">
+        <label for="keeta-name" data-i18n="f.name"></label>
+        <input type="text" id="keeta-name" name="name" autocomplete="name">
+        <div class="error" data-error-for="name"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-phone" data-i18n="f.phone"></label>
+        <input type="tel" id="keeta-phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="05XXXXXXXX">
+        <div class="error" data-error-for="phone"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-profession" data-i18n="f.profession"></label>
+        <input type="text" id="keeta-profession" name="profession" data-i18n-ph="ph.profession">
+        <div class="error" data-error-for="profession"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-transfers" data-i18n="f.transfers"></label>
+        <select id="keeta-transfers" name="sponsorTransfers">
+          <option value="" data-i18n="select"></option>
+          <option value="0" data-i18n="tr.0"></option>
+          <option value="1" data-i18n="tr.1"></option>
+          <option value="2" data-i18n="tr.2"></option>
+          <option value="3" data-i18n="tr.3"></option>
+          <option value="4+" data-i18n="tr.4"></option>
+        </select>
+        <div class="error" data-error-for="sponsorTransfers"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-expiry" data-i18n="f.expiry"></label>
+        <input type="date" id="keeta-expiry" name="iqamaExpiry">
+        <div class="error" data-error-for="iqamaExpiry"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-license" data-i18n="f.licenseType"></label>
+        <select id="keeta-license" name="licenseType">
+          <option value="" data-i18n="select"></option>
+          <option value="private" data-i18n="lic.private"></option>
+          <option value="public" data-i18n="lic.public"></option>
+          <option value="light_transport" data-i18n="lic.light_transport"></option>
+          <option value="motorcycle" data-i18n="lic.motorcycle"></option>
+        </select>
+        <div class="error" data-error-for="licenseType"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-nationality" data-i18n="f.nationality"></label>
+        <input type="text" id="keeta-nationality" name="nationality" autocomplete="country-name">
+        <div class="error" data-error-for="nationality"></div>
+      </div>
+
+      <fieldset class="field">
+        <legend data-i18n="q.workedKeeta"></legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="workedBefore" value="yes"><span data-i18n="yes"></span></label>
+          <label class="chip"><input type="radio" name="workedBefore" value="no"><span data-i18n="no"></span></label>
+        </div>
+        <div class="error" data-error-for="workedBefore"></div>
+      </fieldset>
+
+      <button type="submit" class="btn" data-i18n="btn.submit.keeta"></button>
+      <div class="status" id="keeta-status" role="status" aria-live="polite" hidden></div>
+    </form>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================== الإعدادات / Settings ===================== */
+  var WEBHOOK_URL = "PUT_YOUR_N8N_WEBHOOK_URL_HERE";
+
+  // رقم واتساب الخاص بك بصيغة دولية بدون + (للزر الاحتياطي فقط)
+  var OWNER_WHATSAPP = "";
+  var SHOW_WHATSAPP_BUTTON = false;
+
+  var REQUEST_TIMEOUT_MS = 15000;
+  var DEFAULT_LANG = "ar";   // "ar" أو "en"
+
+  // مفاتيح الشروط (النصوص في القاموس بالأسفل)
+  var COMPANIES = {
+    ninja: ["c.iqama", "c.license", "c.target.ninja", "c.hours", "c.days28", "c.inspection"],
+    toyou: ["c.iqama", "c.license", "c.target.toyou", "c.weekend", "c.bonus", "c.hours", "c.days26", "c.inspection"]
+  };
+
+  // ملخص واتساب الذي يصلك يبقى بالعربية دائماً
+  var COMPANY_AR = { ninja: "نينجا", keeta: "كيتا", toyou: "تويو" };
+  var KEETA_LICENSES_AR = { private: "خاص", public: "عام", light_transport: "نقل خفيف", motorcycle: "دراجة نارية" };
+
+  var I18N = {
+    ar: {
+      title: "سجّل كمندوب توصيل – وسيط الشرق للخدمات اللوجستية",
+      metaDesc: "قدّم الآن للعمل كمندوب توصيل مع نينجا أو كيتا أو تويو عبر مؤسسة وسيط الشرق للخدمات اللوجستية.",
+      brandAlt: "شعار مؤسسة وسيط الشرق للخدمات اللوجستية",
+      h1: "سجّل كمندوب توصيل",
+      lead: "اختر الشركة التي تريد العمل معها، ثم أجب عن الأسئلة. يستغرق التسجيل دقيقة واحدة.",
+      tabsLabel: "اختر الشركة",
+      "tab.ninja": "نينجا", "tab.keeta": "كيتا", "tab.toyou": "تويو",
+      footer: "مؤسسة وسيط الشرق للخدمات اللوجستية. بياناتك تُستخدم لأغراض التسجيل فقط.",
+
+      "f.name": "الاسم", "f.phone": "رقم الجوال", "f.nationality": "الجنسية",
+      "f.profession": "المهنة في الإقامة", "f.transfers": "عدد نقلات الكفالة",
+      "f.expiry": "تاريخ انتهاء الإقامة", "f.licenseType": "نوع الرخصة",
+      "f.apps": "اكتب التطبيقات التي عملت بها",
+      "ph.profession": "مثال: سائق خاص، عامل",
+      "ph.apps": "مثال: هنقرستيشن، جاهز، مرسول",
+      select: "اختر", yes: "نعم", no: "لا",
+
+      "q.residency": "هل الإقامة سارية؟",
+      "q.license": "هل الرخصة سارية؟",
+      "q.car": "هل تمتلك سيارة؟",
+      "q.worked": "هل سبق لك العمل في تطبيقات التوصيل؟",
+      "q.workedKeeta": "هل سبق لك العمل في كيتا؟",
+
+      "tr.0": "لم أنقل كفالتي", "tr.1": "نقلة واحدة", "tr.2": "نقلتان",
+      "tr.3": "ثلاث نقلات", "tr.4": "أربع نقلات أو أكثر",
+      "lic.private": "خاص", "lic.public": "عام", "lic.light_transport": "نقل خفيف", "lic.motorcycle": "دراجة نارية",
+
+      "cond.title.ninja": "شروط التقديم على نينجا",
+      "cond.title.toyou": "شروط التقديم على تويو",
+      "c.iqama": "إقامة سارية المفعول",
+      "c.license": "رخصة قيادة سارية",
+      "c.target.ninja": "التارقت الشهري: 460 طلباً",
+      "c.target.toyou": "التارقت الشهري: 390 طلباً",
+      "c.weekend": "العمل في أيام الويكند",
+      "c.bonus": "عند تحقيق 15 طلباً في اليوم تحصل على 200 ريال",
+      "c.hours": "ساعات العمل: من 12 إلى 14 ساعة في اليوم",
+      "c.days28": "أيام العمل: 28 يوماً في الشهر",
+      "c.days26": "أيام العمل: 26 يوماً في الشهر",
+      "c.inspection": "حضور المعاينة في المكتب",
+      unlock: "قرأت الشروط، أريد المتابعة",
+
+      "keeta.noticeTitle": "معاينة مطلوبة",
+      "keeta.notice": "كيتا تتطلب معاينة قبل القبول. بعد إرسال الطلب سنتواصل معك لتحديد موعد المعاينة.",
+
+      "btn.submit.ninja": "أرسل طلب نينجا",
+      "btn.submit.keeta": "أرسل طلب كيتا",
+      "btn.submit.toyou": "أرسل طلب تويو",
+      "btn.sending": "جارٍ الإرسال...",
+      "btn.sent": "تم الإرسال",
+      "btn.wa": "أرسل ملخص الطلب إلى المكتب عبر واتساب",
+
+      "e.name": "اكتب اسمك", "e.nameShort": "اكتب اسمك الكامل",
+      "e.phone": "اكتب رقم جوالك",
+      "e.phoneInvalid": "اكتب رقم جوال سعودي صحيح، مثل 0512345678",
+      "e.nationality": "اكتب جنسيتك",
+      "e.choose": "اختر الإجابة",
+      "e.expiry": "اختر تاريخ انتهاء الإقامة",
+      "e.apps": "اكتب التطبيقات التي عملت بها",
+      "e.profession": "اكتب المهنة كما في الإقامة",
+      "e.transfers": "اختر عدد النقلات",
+      "e.licenseType": "اختر نوع الرخصة",
+
+      "s.eligible": "تم استلام طلبك. سيصلك موقع المكتب على جوالك للمعاينة.",
+      "s.notEligible": "تم استلام طلبك. يلزم أن تكون الإقامة والرخصة سارية للقبول. حدّث بياناتك ثم قدّم من جديد.",
+      "s.keeta": "تم استلام طلبك. كيتا تتطلب معاينة، وسنتواصل معك لتحديد الموعد.",
+      "s.fail": "تعذّر إرسال الطلب. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."
+    },
+
+    en: {
+      title: "Register as a delivery courier – Waseet Alsharq for Logistic Services",
+      metaDesc: "Apply now to work as a delivery courier with Ninja, Keeta or Toyou through Waseet Alsharq for Logistic Services.",
+      brandAlt: "Waseet Alsharq for Logistic Services logo",
+      h1: "Register as a delivery courier",
+      lead: "Choose the company you want to work with, then answer the questions. It takes about a minute.",
+      tabsLabel: "Choose a company",
+      "tab.ninja": "Ninja", "tab.keeta": "Keeta", "tab.toyou": "Toyou",
+      footer: "Waseet Alsharq for Logistic Services. Your data is used for registration only.",
+
+      "f.name": "Name", "f.phone": "Mobile number", "f.nationality": "Nationality",
+      "f.profession": "Profession on your Iqama", "f.transfers": "Number of sponsorship transfers",
+      "f.expiry": "Iqama expiry date", "f.licenseType": "License type",
+      "f.apps": "Which apps did you work with?",
+      "ph.profession": "e.g. private driver, worker",
+      "ph.apps": "e.g. HungerStation, Jahez, Mrsool",
+      select: "Select", yes: "Yes", no: "No",
+
+      "q.residency": "Is your Iqama valid?",
+      "q.license": "Is your driving license valid?",
+      "q.car": "Do you own a car?",
+      "q.worked": "Have you worked with delivery apps before?",
+      "q.workedKeeta": "Have you worked with Keeta before?",
+
+      "tr.0": "No transfers", "tr.1": "One transfer", "tr.2": "Two transfers",
+      "tr.3": "Three transfers", "tr.4": "Four or more",
+      "lic.private": "Private", "lic.public": "Public", "lic.light_transport": "Light transport", "lic.motorcycle": "Motorcycle",
+
+      "cond.title.ninja": "Requirements to apply to Ninja",
+      "cond.title.toyou": "Requirements to apply to Toyou",
+      "c.iqama": "Valid residency (Iqama)",
+      "c.license": "Valid driving license",
+      "c.target.ninja": "Monthly target: 460 orders",
+      "c.target.toyou": "Monthly target: 390 orders",
+      "c.weekend": "Work on weekends",
+      "c.bonus": "Earn SAR 200 for each day you complete 15 orders",
+      "c.hours": "Working hours: 12 to 14 hours per day",
+      "c.days28": "Working days: 28 days per month",
+      "c.days26": "Working days: 26 days per month",
+      "c.inspection": "Attend the inspection at the office",
+      unlock: "I've read the requirements, continue",
+
+      "keeta.noticeTitle": "Inspection required",
+      "keeta.notice": "Keeta requires an inspection before acceptance. After you submit, we will contact you to schedule it.",
+
+      "btn.submit.ninja": "Submit Ninja application",
+      "btn.submit.keeta": "Submit Keeta application",
+      "btn.submit.toyou": "Submit Toyou application",
+      "btn.sending": "Sending...",
+      "btn.sent": "Sent",
+      "btn.wa": "Send the application summary to the office on WhatsApp",
+
+      "e.name": "Enter your name", "e.nameShort": "Enter your full name",
+      "e.phone": "Enter your mobile number",
+      "e.phoneInvalid": "Enter a valid Saudi mobile number, e.g. 0512345678",
+      "e.nationality": "Enter your nationality",
+      "e.choose": "Choose an answer",
+      "e.expiry": "Select your Iqama expiry date",
+      "e.apps": "Enter the apps you worked with",
+      "e.profession": "Enter the profession on your Iqama",
+      "e.transfers": "Select the number of transfers",
+      "e.licenseType": "Select your license type",
+
+      "s.eligible": "We received your application. The office location will be sent to your mobile for the inspection.",
+      "s.notEligible": "We received your application. A valid Iqama and driving license are required for acceptance. Update your documents, then apply again.",
+      "s.keeta": "We received your application. Keeta requires an inspection, and we will contact you to schedule it.",
+      "s.fail": "We couldn't send your application. Check your internet connection and try again."
+    }
+  };
+  /* ================================================================== */
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- اللغة ---------- */
+  var lang = DEFAULT_LANG;
+  try {
+    var qp = new URLSearchParams(location.search).get("lang");
+    var saved = null;
+    try { saved = localStorage.getItem("wa_lang"); } catch (e) {}
+    if (qp === "ar" || qp === "en") lang = qp;
+    else if (saved === "ar" || saved === "en") lang = saved;
+  } catch (e) {}
+
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+  }
+
+  function applyLang() {
+    var root = document.documentElement;
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    $$("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); });
+    $$("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.dataset.i18nAlt); });
+    $$("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    document.title = t("title");
+    var md = $('meta[name="description"]');
+    if (md) md.setAttribute("content", t("metaDesc"));
+    $$(".langbar button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
+  }
+
+  $$(".langbar button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      lang = b.dataset.lang;
+      try { localStorage.setItem("wa_lang", lang); } catch (e) {}
+      applyLang();
+    });
+  });
+
+  /* ---------- بناء نموذج نينجا / تويو ---------- */
+  function yesNo(name) {
+    return '<div class="chips">' +
+      '<label class="chip"><input type="radio" name="' + name + '" value="yes"><span data-i18n="yes"></span></label>' +
+      '<label class="chip"><input type="radio" name="' + name + '" value="no"><span data-i18n="no"></span></label>' +
+      '</div>';
+  }
+
+  function courierFormHTML(key) {
+    var items = COMPANIES[key].map(function (k) { return '<li data-i18n="' + k + '"></li>'; }).join("");
+    return '' +
+      '<div class="trap" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
+
+      '<div class="field"><label for="' + key + '-name" data-i18n="f.name"></label>' +
+        '<input type="text" id="' + key + '-name" name="name" autocomplete="name">' +
+        '<div class="error" data-error-for="name"></div></div>' +
+
+      '<div class="field"><label for="' + key + '-phone" data-i18n="f.phone"></label>' +
+        '<input type="tel" id="' + key + '-phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="05XXXXXXXX">' +
+        '<div class="error" data-error-for="phone"></div></div>' +
+
+      '<div class="field"><label for="' + key + '-nationality" data-i18n="f.nationality"></label>' +
+        '<input type="text" id="' + key + '-nationality" name="nationality" autocomplete="country-name">' +
+        '<div class="error" data-error-for="nationality"></div></div>' +
+
+      '<div class="notice"><strong data-i18n="cond.title.' + key + '"></strong><ul>' + items + '</ul></div>' +
+
+      '<button type="button" class="btn secondary" data-unlock data-i18n="unlock" aria-expanded="false" aria-controls="' + key + '-questions"></button>' +
+
+      '<div id="' + key + '-questions" hidden style="margin-top:20px">' +
+
+        '<fieldset class="field"><legend data-i18n="q.residency"></legend>' + yesNo("residencyValid") +
+          '<div class="error" data-error-for="residencyValid"></div></fieldset>' +
+
+        '<div class="field"><label for="' + key + '-expiry" data-i18n="f.expiry"></label>' +
+          '<input type="date" id="' + key + '-expiry" name="iqamaExpiry">' +
+          '<div class="error" data-error-for="iqamaExpiry"></div></div>' +
+
+        '<fieldset class="field"><legend data-i18n="q.license"></legend>' + yesNo("licenseValid") +
+          '<div class="error" data-error-for="licenseValid"></div></fieldset>' +
+
+        '<fieldset class="field"><legend data-i18n="q.car"></legend>' + yesNo("hasCar") +
+          '<div class="error" data-error-for="hasCar"></div></fieldset>' +
+
+        '<fieldset class="field"><legend data-i18n="q.worked"></legend>' + yesNo("workedBefore") +
+          '<div class="error" data-error-for="workedBefore"></div></fieldset>' +
+
+        '<div class="field" data-apps hidden><label for="' + key + '-apps" data-i18n="f.apps"></label>' +
+          '<input type="text" id="' + key + '-apps" name="apps" data-i18n-ph="ph.apps">' +
+          '<div class="error" data-error-for="apps"></div></div>' +
+
+        '<button type="submit" class="btn" data-i18n="btn.submit.' + key + '"></button>' +
+      '</div>' +
+
+      '<div class="status" id="' + key + '-status" role="status" aria-live="polite" hidden></div>';
+  }
+
+  /* ---------- تبديل الشركة ---------- */
+  var tabs = $$(".switch button");
+  var KEYS = ["ninja", "keeta", "toyou"];
+  function selectCompany(company) {
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.company === company)); });
+    KEYS.forEach(function (k) { $("#panel-" + k).hidden = k !== company; });
+    try { history.replaceState(null, "", location.search + "#" + company); } catch (e) {}
+  }
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () { selectCompany(b.dataset.company); });
+  });
+
+  /* ---------- أدوات ---------- */
+  function normalizePhone(raw) {
+    var d = String(raw || "")
+      .replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; })
+      .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; })
+      .replace(/\D/g, "");
+    if (d.indexOf("00966") === 0) d = d.slice(5);
+    else if (d.indexOf("966") === 0) d = d.slice(3);
+    if (d.charAt(0) === "0") d = d.slice(1);
+    return /^5\d{8}$/.test(d) ? "966" + d : null;
+  }
+
+  function setError(form, name, key) {
+    var box = $('[data-error-for="' + name + '"]', form);
+    if (!box) return;
+    if (key) { box.dataset.i18n = key; box.textContent = t(key); }
+    else { delete box.dataset.i18n; box.textContent = ""; }
+    var wrap = box.closest(".field");
+    if (wrap) wrap.classList.toggle("invalid", !!key);
+  }
+
+  function setBtn(btn, key) { btn.dataset.i18n = key; btn.textContent = t(key); }
+
+  function getValue(form, name) {
+    var el = form.elements[name];
+    if (!el) return "";
+    if (typeof RadioNodeList !== "undefined" && el instanceof RadioNodeList) return el.value || "";
+    return (el.value || "").trim();
+  }
+
+  function yn(v) { return v === "yes" ? "نعم" : "لا"; }
+
+  function validate(form, rules) {
+    var ok = true, firstBad = null;
+    rules.forEach(function (r) {
+      var v = getValue(form, r.name), key = "";
+      if (!v) key = r.msg;
+      else if (r.name === "phone" && !normalizePhone(v)) key = "e.phoneInvalid";
+      else if (r.name === "name" && v.length < 3) key = "e.nameShort";
+      setError(form, r.name, key);
+      if (key) { ok = false; if (!firstBad) firstBad = r.name; }
+    });
+    if (firstBad) {
+      var el = form.elements[firstBad];
+      if (el) { (el.focus ? el : el[0]).focus(); }
+    }
+    return ok;
+  }
+
+  function showStatus(el, type, key, summary) {
+    el.className = "status " + type;
+    el.textContent = "";
+    var s = document.createElement("span");
+    s.dataset.i18n = key;
+    s.textContent = t(key);
+    el.appendChild(s);
+    if (summary && SHOW_WHATSAPP_BUTTON && OWNER_WHATSAPP) {
+      var a = document.createElement("a");
+      a.className = "btn wa";
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.href = "https://wa.me/" + OWNER_WHATSAPP + "?text=" + encodeURIComponent(summary);
+      a.dataset.i18n = "btn.wa";
+      a.textContent = t("btn.wa");
+      el.appendChild(a);
+    }
+    el.hidden = false;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function send(payload) {
+    if (!WEBHOOK_URL || WEBHOOK_URL.indexOf("PUT_YOUR") === 0) {
+      throw new Error("n8n webhook URL is not set");
+    }
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+    try {
+      var res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function nowRiyadh() {
+    try { return new Date().toLocaleString("ar-SA", { timeZone: "Asia/Riyadh" }); }
+    catch (e) { return new Date().toISOString(); }
+  }
+
+  function basePayload(company, form) {
+    return {
+      company: company,
+      companyLabel: COMPANY_AR[company],
+      name: getValue(form, "name"),
+      phone: normalizePhone(getValue(form, "phone")),
+      nationality: getValue(form, "nationality"),
+      submittedAt: new Date().toISOString(),
+      pageUrl: location.href.split("#")[0].split("?")[0],
+      language: lang
+    };
+  }
+
+  function wire(form, statusEl, getRules, buildPayload, onSuccess) {
+    form.addEventListener("input", function (e) { if (e.target.name) setError(form, e.target.name, ""); });
+    form.addEventListener("change", function (e) { if (e.target.name) setError(form, e.target.name, ""); });
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      statusEl.hidden = true;
+      if (getValue(form, "website")) return; // فخ للروبوتات
+      var rules = typeof getRules === "function" ? getRules() : getRules;
+      if (!validate(form, rules)) return;
+
+      var btn = $('button[type="submit"]', form);
+      var prevKey = btn.dataset.i18n;
+      btn.disabled = true;
+      setBtn(btn, "btn.sending");
+
+      try {
+        var payload = buildPayload();
+        await send(payload);
+        onSuccess(payload);
+        setBtn(btn, "btn.sent");
+        $$("input, select", form).forEach(function (i) { i.disabled = true; });
+      } catch (err) {
+        console.error(err);
+        btn.disabled = false;
+        setBtn(btn, prevKey);
+        showStatus(statusEl, "err", "s.fail");
+      }
+    });
+  }
+
+  /* ---------- نماذج نينجا وتويو ---------- */
+  function setupCourier(key) {
+    var form = $("#form-" + key);
+    form.innerHTML = courierFormHTML(key);
+    var statusEl = $("#" + key + "-status");
+    var label = COMPANY_AR[key];
+
+    var unlock = $("[data-unlock]", form);
+    unlock.addEventListener("click", function () {
+      $("#" + key + "-questions").hidden = false;
+      unlock.hidden = true;
+      unlock.setAttribute("aria-expanded", "true");
+      var first = $("#" + key + "-questions input");
+      if (first) first.focus();
+    });
+
+    var appsField = $("[data-apps]", form);
+    $$('input[name="workedBefore"]', form).forEach(function (r) {
+      r.addEventListener("change", function () {
+        appsField.hidden = getValue(form, "workedBefore") !== "yes";
+      });
+    });
+
+    wire(
+      form, statusEl,
+      function () {
+        var rules = [
+          { name: "name", msg: "e.name" },
+          { name: "phone", msg: "e.phone" },
+          { name: "nationality", msg: "e.nationality" },
+          { name: "residencyValid", msg: "e.choose" },
+          { name: "iqamaExpiry", msg: "e.expiry" },
+          { name: "licenseValid", msg: "e.choose" },
+          { name: "hasCar", msg: "e.choose" },
+          { name: "workedBefore", msg: "e.choose" }
+        ];
+        if (getValue(form, "workedBefore") === "yes") rules.push({ name: "apps", msg: "e.apps" });
+        return rules;
+      },
+      function () {
+        var p = basePayload(key, form);
+        var worked = getValue(form, "workedBefore");
+        p.residencyValid = getValue(form, "residencyValid") === "yes";
+        p.iqamaExpiry = getValue(form, "iqamaExpiry");
+        p.iqamaExpired = new Date(p.iqamaExpiry + "T23:59:59") < new Date();
+        p.licenseValid = getValue(form, "licenseValid") === "yes";
+        p.hasCar = getValue(form, "hasCar") === "yes";
+        p.workedBeforeDeliveryApps = worked === "yes";
+        p.previousApps = worked === "yes" ? getValue(form, "apps") : "";
+        p.eligible = p.residencyValid && p.licenseValid && !p.iqamaExpired;
+        p.requiresInspection = true;
+
+        p.summary = [
+          "📋 طلب تسجيل جديد – " + label,
+          "الاسم: " + p.name,
+          "الجوال: +" + p.phone,
+          "الجنسية: " + p.nationality,
+          "الإقامة سارية: " + yn(getValue(form, "residencyValid")),
+          "انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
+          "الرخصة سارية: " + yn(getValue(form, "licenseValid")),
+          "يمتلك سيارة: " + yn(getValue(form, "hasCar")),
+          "عمل سابقاً في التوصيل: " + yn(worked),
+          p.previousApps ? "التطبيقات: " + p.previousApps : null,
+          "الحالة: " + (p.eligible ? "مؤهل للمعاينة ✅" : "غير مؤهل حالياً ❌"),
+          "لغة التسجيل: " + (lang === "ar" ? "العربية" : "English"),
+          "وقت التسجيل: " + nowRiyadh()
+        ].filter(Boolean).join("\n");
+        return p;
+      },
+      function (p) {
+        showStatus(statusEl, p.eligible ? "ok" : "warn", p.eligible ? "s.eligible" : "s.notEligible", p.summary);
+      }
+    );
+  }
+
+  /* ---------- نموذج كيتا ---------- */
+  function setupKeeta() {
+    var form = $("#form-keeta"), statusEl = $("#keeta-status");
+    wire(
+      form, statusEl,
+      [
+        { name: "name", msg: "e.name" },
+        { name: "phone", msg: "e.phone" },
+        { name: "profession", msg: "e.profession" },
+        { name: "sponsorTransfers", msg: "e.transfers" },
+        { name: "iqamaExpiry", msg: "e.expiry" },
+        { name: "licenseType", msg: "e.licenseType" },
+        { name: "nationality", msg: "e.nationality" },
+        { name: "workedBefore", msg: "e.choose" }
+      ],
+      function () {
+        var p = basePayload("keeta", form);
+        p.profession = getValue(form, "profession");
+        p.sponsorTransfers = getValue(form, "sponsorTransfers");
+        p.iqamaExpiry = getValue(form, "iqamaExpiry");
+        p.iqamaExpired = new Date(p.iqamaExpiry + "T23:59:59") < new Date();
+        p.licenseType = getValue(form, "licenseType");
+        p.licenseTypeLabel = KEETA_LICENSES_AR[p.licenseType] || p.licenseType;
+        p.workedBeforeKeeta = getValue(form, "workedBefore") === "yes";
+        p.requiresInspection = true;
+
+        p.summary = [
+          "📋 طلب تسجيل جديد – كيتا",
+          "الاسم: " + p.name,
+          "الجوال: +" + p.phone,
+          "الجنسية: " + p.nationality,
+          "المهنة في الإقامة: " + p.profession,
+          "عدد نقلات الكفالة: " + p.sponsorTransfers,
+          "انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
+          "نوع الرخصة: " + p.licenseTypeLabel,
+          "عمل سابقاً في كيتا: " + yn(getValue(form, "workedBefore")),
+          "يتطلب معاينة ⚠️",
+          "لغة التسجيل: " + (lang === "ar" ? "العربية" : "English"),
+          "وقت التسجيل: " + nowRiyadh()
+        ].join("\n");
+        return p;
+      },
+      function (p) { showStatus(statusEl, "ok", "s.keeta", p.summary); }
+    );
+  }
+
+  /* ---------- تشغيل ---------- */
+  setupCourier("ninja");
+  setupCourier("toyou");
+  setupKeeta();
+  applyLang();
+
+  var h = (location.hash || "").replace("#", "");
+  selectCompany(KEYS.indexOf(h) > -1 ? h : "ninja");
+})();
+</script>
+</body>
+</html>
