@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التقديم للعمل - شركة وسيط الشرق للخدمات اللوجستية</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f3f5f8; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1e293b; }
+    .container { background: #ffffff; max-width: 520px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); overflow: hidden; }
+    .header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 28px 20px; text-align: center; }
+    .header h1 { margin: 0 0 8px; font-size: 22px; }
+    .header p { margin: 0; font-size: 14px; opacity: 0.9; }
+    .content { padding: 24px; }
+    .app-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .app-btn { padding: 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; text-align: center; }
+    .app-btn:hover { border-color: #2563eb; background: #eff6ff; }
+    .app-btn.active { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .notice-box { background: #fef3c7; border-right: 4px solid #f59e0b; padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; line-height: 1.6; color: #92400e; }
+    .terms-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 16px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; line-height: 1.7; }
+    .terms-box ul { padding-right: 20px; margin: 8px 0 14px; }
+    .agree-btn { width: 100%; padding: 12px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .agree-btn:hover { background: #059669; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    input, select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: #2563eb; }
+    .submit-btn { width: 100%; padding: 14px; background: #1e3a8a; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .hidden { display: none; }
+    .success-box { text-align: center; padding: 20px 10px; }
+    .success-box h2 { color: #059669; margin-bottom: 10px; }
+    .map-btn { display: inline-block; margin-top: 14px; padding: 12px 24px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>شركة وسيط الشرق للخدمات اللوجستية</h1>
+    <p>بوابة التوظيف السريع للمناديب (نينجا - كيتا)</p>
+  </div>
+
+  <div class="content" id="mainSection">
+    <label style="text-align:center; font-size:16px; margin-bottom:12px;">اختر التطبيق الذي ترغب بالعمل فيه:</label>
+    <div class="app-selector">
+      <button type="button" class="app-btn" id="btnNinja" onclick="selectApp('ninja')">🚚 تطبيق نينجا</button>
+      <button type="button" class="app-btn" id="btnKeeta" onclick="selectApp('keeta')">🛵 تطبيق كيتا</button>
+    </div>
+
+    <!-- قسم شروط نينجا -->
+    <div id="ninjaTermsSection" class="terms-box hidden">
+      <strong>📋 شروط العمل في تطبيق نينجا:</strong>
+      <ul>
+        <li>امتلاك سيارة ورخصة قيادة سارية، أو إقامة ورخصة قيادة سارية المفعول.</li>
+        <li>التارقت الشهري: 460 طلب خلال 28 يوم عمل.</li>
+        <li>ساعات العمل: 14 ساعة يومياً (وبحد أدنى 12 ساعة).</li>
+      </ul>
+      <button type="button" class="agree-btn" onclick="showNinjaForm()">✅ موافق على الشروط وأرغب بالتقديم</button>
+    </div>
+
+    <!-- تنبيه كيتا -->
+    <div id="keetaNoticeSection" class="notice-box hidden">
+      <strong>⚠️ تنبيه هام:</strong> العمل في تطبيق <strong>كيتا</strong> مخصص لنقل الكفالة فقط، <strong>ويتطلب الحضور إلى المكتب للمعاينة وإكمال الإجراءات</strong>. يُرجى تعبئة البيانات التالية بدقة:
+    </div>
+
+    <!-- نموذج أسئلة نينجا -->
+    <form id="ninjaForm" class="hidden" onsubmit="submitForm(event, 'نينجا')">
+      <div class="form-group">
+        <label>الاسم الثلاثي *</label>
+        <input type="text" id="n_name" required placeholder="أدخل اسمك الكامل">
+      </div>
+      <div class="form-group">
+        <label>رقم الجوال (واتساب) *</label>
+        <input type="tel" id="n_phone" required placeholder="05XXXXXXXX" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label>هل الإقامة سارية؟ *</label>
+        <select id="n_iqama" required>
+          <option value="">-- اختر الإجابة --</option>
+          <option value="نعم، سارية">نعم، سارية</option>
+          <option value="لا، منتهية">لا، منتهية</option>
+          <option value="مواطن / لا ينطبق">مواطن / لا ينطبق</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>هل رخصة القيادة سارية؟ *</label>
+        <select id="n_license" required>
+          <option value="">-- اختر الإجابة --</option>
+          <option value="نعم، سارية">نعم، سارية</option>
+          <option value="لا، منتهية / لا يوجد">لا، منتهية / لا يوجد</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>هل سبق لك العمل في تطبيقات التوصيل؟ *</label>
+        <select id="n_exp" required>
+          <option value="">-- اختر الإجابة --</option>
+          <option value="نعم، لدي خبرة سابقة">نعم، لدي خبرة سابقة</option>
+          <option value="لا، جديد في المجال">لا، جديد في المجال</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn" id="n_submit">إرسال الطلب واستلام موقع المكتب</button>
+    </form>
+
+    <!-- نموذج أسئلة كيتا -->
+    <form id="keetaForm" class="hidden" onsubmit="submitForm(event, 'كيتا')">
+      <div class="form-group">
+        <label>الاسم الثلاثي *</label>
+        <input type="text" id="k_name" required placeholder="أدخل اسمك الكامل">
+      </div>
+      <div class="form-group">
+        <label>رقم الجوال (واتساب) *</label>
+        <input type="tel" id="k_phone" required placeholder="05XXXXXXXX" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label>المهنة في الإقامة *</label>
+        <input type="text" id="k_job" required placeholder="مثال: سائق خاص / عامل / مندوب...">
+      </div>
+      <div class="form-group">
+        <label>عدد نقلات الكفالة السابقة *</label>
+        <select id="k_transfers" required>
+          <option value="">-- اختر العدد --</option>
+          <option value="0 (لم أنقل سابقاً)">0 (لم أنقل سابقاً)</option>
+          <option value="نقلة واحدة (1)">نقلة واحدة (1)</option>
+          <option value="نقلتان (2)">نقلتان (2)</option>
+          <option value="3 نقلات فأكثر">3 نقلات فأكثر</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>تاريخ انتهاء الإقامة *</label>
+        <input type="date" id="k_expiry" required>
+      </div>
+      <div class="form-group">
+        <label>نوع رخصة القيادة *</label>
+        <select id="k_license" required>
+          <option value="">-- اختر نوع الرخصة --</option>
+          <option value="رخصة خاصة">رخصة خاصة</option>
+          <option value="رخصة نقل خفيف">رخصة نقل خفيف</option>
+          <option value="أخرى / لا يوجد">أخرى / لا يوجد</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>الجنسية *</label>
+        <input type="text" id="k_nat" required placeholder="أدخل جنسيتك">
+      </div>
+      <div class="form-group">
+        <label>هل سبق لك العمل في تطبيق كيتا؟ *</label>
+        <select id="k_exp" required>
+          <option value="">-- اختر الإجابة --</option>
+          <option value="نعم، عملت في كيتا سابقاً">نعم، عملت في كيتا سابقاً</option>
+          <option value="لا، لم أعمل في كيتا">لا، لم أعمل في كيتا</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn" id="k_submit">إرسال الطلب واستلام موقع المكتب</button>
+    </form>
+  </div>
+
+  <!-- شاشة النجاح -->
+  <div class="content success-box hidden" id="successSection">
+    <h2>✅ تم إرسال طلبك بنجاح!</h2>
+    <p>تم إرسال رسالة إلى رقم جوالك عبر الواتساب تحتوي على موقع المكتب للمعاينة.</p>
+    <p style="font-size:14px; color:#475569;">🏢 العنوان: برج الحكمة - الدور الثالث - مكتب 12 (وسيط الشرق)</p>
+    <a href="https://goo.gl" target="_blank" class="map-btn">📍 فتح موقع المكتب على الخريطة</a>
+  </div>
+</div>
+
+<script>
+  // ضع رابط Production URL من عقدة Webhook في n8n هنا:
+  const WEBHOOK_URL = "https://ibrahim-system.fr-5.instapods.app/webhook/81eb1be4-fe3f-4ad9-9e43-721433b062f5";
+
+  function selectApp(app) {
+    document.getElementById('btnNinja').classList.remove('active');
+    document.getElementById('btnKeeta').classList.remove('active');
+    document.getElementById('ninjaTermsSection').classList.add('hidden');
+    document.getElementById('ninjaForm').classList.add('hidden');
+    document.getElementById('keetaNoticeSection').classList.add('hidden');
+    document.getElementById('keetaForm').classList.add('hidden');
+
+    if (app === 'ninja') {
+      document.getElementById('btnNinja').classList.add('active');
+      document.getElementById('ninjaTermsSection').classList.remove('hidden');
+    } else {
+      document.getElementById('btnKeeta').classList.add('active');
+      document.getElementById('keetaNoticeSection').classList.remove('hidden');
+      document.getElementById('keetaForm').classList.remove('hidden');
+    }
+  }
+
+  function showNinjaForm() {
+    document.getElementById('ninjaTermsSection').classList.add('hidden');
+    document.getElementById('ninjaForm').classList.remove('hidden');
+  }
+
+  function formatSaudiPhone(phone) {
+    let clean = phone.replace(/[^\d]/g, '');
+    if (clean.startsWith('05')) clean = '966' + clean.substring(1);
