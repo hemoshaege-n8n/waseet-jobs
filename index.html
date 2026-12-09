@@ -108,6 +108,12 @@
   input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible,
   .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
   .error { color: var(--danger); font-size: .9rem; margin-top: 4px; }
+  .hint { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  input[type="file"] {
+    width: 100%; font: inherit; color: inherit; background: var(--bg);
+    border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px;
+  }
+  .invalid input[type="file"] { border-color: var(--danger); }
   .invalid input[type="text"], .invalid input[type="tel"], .invalid input[type="date"], .invalid select { border-color: var(--danger); }
 
   .chips { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -257,6 +263,20 @@ window.addEventListener("error", function (e) {
         <div class="error" data-error-for="workedBefore"></div>
       </fieldset>
 
+      <div class="field">
+        <label for="keeta-iqama-img" data-i18n="f.iqamaImage">صورة الإقامة</label>
+        <input type="file" id="keeta-iqama-img" name="iqamaImage" accept="image/*">
+        <div class="hint" data-i18n="hint.image">صورة واضحة وغير مقطوعة (JPG أو PNG)</div>
+        <div class="error" data-error-for="iqamaImage"></div>
+      </div>
+
+      <div class="field">
+        <label for="keeta-license-img" data-i18n="f.licenseImage">صورة الرخصة</label>
+        <input type="file" id="keeta-license-img" name="licenseImage" accept="image/*">
+        <div class="hint" data-i18n="hint.image">صورة واضحة وغير مقطوعة (JPG أو PNG)</div>
+        <div class="error" data-error-for="licenseImage"></div>
+      </div>
+
       <button type="submit" class="btn" data-i18n="btn.submit.keeta">أرسل طلب كيتا</button>
       <div class="status" id="keeta-status" role="status" aria-live="polite" hidden></div>
     </form>
@@ -270,13 +290,15 @@ window.addEventListener("error", function (e) {
   "use strict";
 
   /* ===================== الإعدادات / Settings ===================== */
-  var WEBHOOK_URL = "https://ibrahim-system.fr-5.instapods.app/webhook/81eb1be4-fe3f-4ad9-9e43-721433b062f5";
+  var WEBHOOK_URL = "https://ibrahim-system.fr-5.instapods.app/webhook/waseet-signup";
 
   // رقم واتساب الخاص بك بصيغة دولية بدون + (للزر الاحتياطي فقط)
   var OWNER_WHATSAPP = "";
   var SHOW_WHATSAPP_BUTTON = false;
 
-  var REQUEST_TIMEOUT_MS = 15000;
+  var REQUEST_TIMEOUT_MS = 60000;      // مهلة الإرسال (الصور تحتاج وقتاً)
+  var MAX_FILE_BYTES = 25 * 1024 * 1024; // أقصى حجم للصورة قبل الضغط
+  var IMAGE_MAX_SIDE = 1600;            // أكبر بعد للصورة بعد الضغط (بكسل)
   var DEFAULT_LANG = "ar";   // "ar" أو "en"
 
   // مفاتيح الشروط (النصوص في القاموس بالأسفل)
@@ -352,6 +374,13 @@ window.addEventListener("error", function (e) {
       "e.profession": "اكتب المهنة كما في الإقامة",
       "e.transfers": "اختر عدد النقلات",
       "e.licenseType": "اختر نوع الرخصة",
+      "f.iqamaImage": "صورة الإقامة",
+      "f.licenseImage": "صورة الرخصة",
+      "f.registrationImage": "صورة استمارة السيارة",
+      "hint.image": "صورة واضحة وغير مقطوعة (JPG أو PNG)",
+      "e.file": "أرفق الصورة",
+      "e.fileType": "الملف المرفق ليس صورة",
+      "e.fileBig": "حجم الصورة كبير جداً، اختر صورة أصغر",
 
       "s.eligible": "تم استلام طلبك. سيصلك موقع المكتب على جوالك للمعاينة.",
       "s.notEligible": "تم استلام طلبك. يلزم أن تكون الإقامة والرخصة سارية للقبول. حدّث بياناتك ثم قدّم من جديد.",
@@ -421,6 +450,13 @@ window.addEventListener("error", function (e) {
       "e.profession": "Enter the profession on your Iqama",
       "e.transfers": "Select the number of transfers",
       "e.licenseType": "Select your license type",
+      "f.iqamaImage": "Iqama photo",
+      "f.licenseImage": "Driving license photo",
+      "f.registrationImage": "Vehicle registration (Istimara) photo",
+      "hint.image": "A clear, uncropped photo (JPG or PNG)",
+      "e.file": "Attach the photo",
+      "e.fileType": "The attached file is not an image",
+      "e.fileBig": "The image is too large, choose a smaller one",
 
       "s.eligible": "We received your application. The office location will be sent to your mobile for the inspection.",
       "s.notEligible": "We received your application. A valid Iqama and driving license are required for acceptance. Update your documents, then apply again.",
@@ -522,6 +558,18 @@ window.addEventListener("error", function (e) {
           '<input type="text" id="' + key + '-apps" name="apps" data-i18n-ph="ph.apps">' +
           '<div class="error" data-error-for="apps"></div></div>' +
 
+        '<div class="field"><label for="' + key + '-iqama-img" data-i18n="f.iqamaImage"></label>' +
+          '<input type="file" id="' + key + '-iqama-img" name="iqamaImage" accept="image/*">' +
+          '<div class="hint" data-i18n="hint.image"></div>' +
+          '<div class="error" data-error-for="iqamaImage"></div></div>' +
+        '<div class="field"><label for="' + key + '-license-img" data-i18n="f.licenseImage"></label>' +
+          '<input type="file" id="' + key + '-license-img" name="licenseImage" accept="image/*">' +
+          '<div class="hint" data-i18n="hint.image"></div>' +
+          '<div class="error" data-error-for="licenseImage"></div></div>' +
+        '<div class="field" data-reg hidden><label for="' + key + '-reg-img" data-i18n="f.registrationImage"></label>' +
+          '<input type="file" id="' + key + '-reg-img" name="registrationImage" accept="image/*">' +
+          '<div class="hint" data-i18n="hint.image"></div>' +
+          '<div class="error" data-error-for="registrationImage"></div></div>' +
         '<button type="submit" class="btn" data-i18n="btn.submit.' + key + '"></button>' +
       '</div>' +
 
@@ -572,13 +620,36 @@ window.addEventListener("error", function (e) {
 
   function yn(v) { return v === "yes" ? "نعم" : "لا"; }
 
+  function getFile(form, name) {
+    var el = form.elements[name];
+    return el && el.files && el.files[0] ? el.files[0] : null;
+  }
+
+  function isImage(f) {
+    return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || "");
+  }
+
+  function collectFiles(form) {
+    return $$('input[type="file"]', form)
+      .filter(function (i) { return i.files && i.files[0] && !i.closest("[hidden]"); })
+      .map(function (i) { return { field: i.name, file: i.files[0] }; });
+  }
+
   function validate(form, rules) {
     var ok = true, firstBad = null;
     rules.forEach(function (r) {
-      var v = getValue(form, r.name), key = "";
-      if (!v) key = r.msg;
-      else if (r.name === "phone" && !normalizePhone(v)) key = "e.phoneInvalid";
-      else if (r.name === "name" && v.length < 3) key = "e.nameShort";
+      var key = "";
+      if (r.file) {
+        var f = getFile(form, r.name);
+        if (!f) key = r.msg;
+        else if (!isImage(f)) key = "e.fileType";
+        else if (f.size > MAX_FILE_BYTES) key = "e.fileBig";
+      } else {
+        var v = getValue(form, r.name);
+        if (!v) key = r.msg;
+        else if (r.name === "phone" && !normalizePhone(v)) key = "e.phoneInvalid";
+        else if (r.name === "name" && v.length < 3) key = "e.nameShort";
+      }
       setError(form, r.name, key);
       if (key) { ok = false; if (!firstBad) firstBad = r.name; }
     });
@@ -610,30 +681,71 @@ window.addEventListener("error", function (e) {
     el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function send(payload) {
+  /* ---------- ضغط الصور قبل الرفع ---------- */
+  function compressImage(file) {
+    return new Promise(function (resolve) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(file);
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var s = Math.min(1, IMAGE_MAX_SIDE / Math.max(w, h));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(w * s));
+          c.height = Math.max(1, Math.round(h * s));
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", 0.82);
+        } catch (e) { URL.revokeObjectURL(url); resolve(file); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- الإرسال إلى n8n (multipart: حقول + صور) ---------- */
+  function send(payload, files) {
     if (!WEBHOOK_URL || WEBHOOK_URL.indexOf("PUT_YOUR") === 0) {
       return Promise.reject(new Error("n8n webhook URL is not set"));
     }
-    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, REQUEST_TIMEOUT_MS);
-    var opts = {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    };
-    if (ctrl) opts.signal = ctrl.signal;
-    return fetch(WEBHOOK_URL, opts).then(function (res) {
-      clearTimeout(timer);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-    }, function (err) {
-      clearTimeout(timer);
-      throw err;
+    return Promise.all(files.map(function (f) {
+      return compressImage(f.file).then(function (blob) { return { field: f.field, blob: blob }; });
+    })).then(function (list) {
+      var fd = new FormData();
+      Object.keys(payload).forEach(function (k) {
+        var v = payload[k];
+        fd.append(k, v === null || v === undefined ? "" : String(v));
+      });
+      list.forEach(function (x) {
+        var ext = x.blob.type === "image/jpeg" ? "jpg" : ((x.blob.type || "image/jpeg").split("/")[1] || "jpg");
+        fd.append(x.field, x.blob, (payload.phone || "applicant") + "-" + x.field + "." + ext);
+      });
+
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+      var opts = { method: "POST", body: fd };
+      if (ctrl) opts.signal = ctrl.signal;
+      return fetch(WEBHOOK_URL, opts).then(function (res) {
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+      }, function (err) {
+        clearTimeout(timer);
+        throw err;
+      });
     });
   }
 
   function nowRiyadh() {
-    try { return new Date().toLocaleString("ar-SA", { timeZone: "Asia/Riyadh" }); }
-    catch (e) { return new Date().toISOString(); }
+    try {
+      return new Date().toLocaleString("ar-SA-u-ca-gregory-nu-latn", {
+        timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      });
+    } catch (e) { return new Date().toISOString(); }
   }
 
   function basePayload(company, form) {
@@ -644,9 +756,34 @@ window.addEventListener("error", function (e) {
       phone: normalizePhone(getValue(form, "phone")),
       nationality: getValue(form, "nationality"),
       submittedAt: new Date().toISOString(),
+      submittedAtText: nowRiyadh(),
       pageUrl: location.href.split("#")[0].split("?")[0],
       language: lang
     };
+  }
+
+  var ATT_AR = { iqamaImage: "الإقامة", licenseImage: "الرخصة", registrationImage: "الاستمارة" };
+
+  function attachmentsLine(files) {
+    return "• المرفقات: " + (files.length
+      ? files.map(function (f) { return (ATT_AR[f.field] || f.field) + " ✅"; }).join(" | ")
+      : "لا يوجد");
+  }
+
+  // يبني رسالة واتساب كاملة (تبقى بالعربية دائماً) ويضيف حقول app و details و date
+  function composeMessage(label, p, lines) {
+    p.app = label;
+    p.date = p.submittedAtText;
+    p.details = lines.filter(Boolean).join("\n");
+    return [
+      "👤 متقدم جديد للمعاينة (وسيط الشرق)",
+      "• التطبيق: " + label,
+      "• الاسم: " + p.name,
+      "• الجوال: " + p.phone,
+      p.details,
+      "",
+      "✅ للقبول: رد على هذه الرسالة بكلمة (موافق) أو (مقبول) ليصل المتقدم موقع المكتب."
+    ].join("\n");
   }
 
   function wire(form, statusEl, getRules, buildPayload, onSuccess) {
@@ -666,7 +803,8 @@ window.addEventListener("error", function (e) {
       setBtn(btn, "btn.sending");
 
       var payload = buildPayload();
-      send(payload).then(function () {
+      var files = collectFiles(form);
+      send(payload, files).then(function () {
         onSuccess(payload);
         setBtn(btn, "btn.sent");
         $$("input, select", form).forEach(function (i) { i.disabled = true; });
@@ -702,6 +840,13 @@ window.addEventListener("error", function (e) {
       });
     });
 
+    var regField = $("[data-reg]", form);
+    $$('input[name="hasCar"]', form).forEach(function (r) {
+      r.addEventListener("change", function () {
+        regField.hidden = getValue(form, "hasCar") !== "yes";
+      });
+    });
+
     wire(
       form, statusEl,
       function () {
@@ -716,11 +861,15 @@ window.addEventListener("error", function (e) {
           { name: "workedBefore", msg: "e.choose" }
         ];
         if (getValue(form, "workedBefore") === "yes") rules.push({ name: "apps", msg: "e.apps" });
+        rules.push({ name: "iqamaImage", msg: "e.file", file: true });
+        rules.push({ name: "licenseImage", msg: "e.file", file: true });
+        if (getValue(form, "hasCar") === "yes") rules.push({ name: "registrationImage", msg: "e.file", file: true });
         return rules;
       },
       function () {
         var p = basePayload(key, form);
         var worked = getValue(form, "workedBefore");
+        var files = collectFiles(form);
         p.residencyValid = getValue(form, "residencyValid") === "yes";
         p.iqamaExpiry = getValue(form, "iqamaExpiry");
         p.iqamaExpired = new Date(p.iqamaExpiry + "T23:59:59") < new Date();
@@ -731,21 +880,19 @@ window.addEventListener("error", function (e) {
         p.eligible = p.residencyValid && p.licenseValid && !p.iqamaExpired;
         p.requiresInspection = true;
 
-        p.summary = [
-          "📋 طلب تسجيل جديد – " + label,
-          "الاسم: " + p.name,
-          "الجوال: +" + p.phone,
-          "الجنسية: " + p.nationality,
-          "الإقامة سارية: " + yn(getValue(form, "residencyValid")),
-          "انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
-          "الرخصة سارية: " + yn(getValue(form, "licenseValid")),
-          "يمتلك سيارة: " + yn(getValue(form, "hasCar")),
-          "عمل سابقاً في التوصيل: " + yn(worked),
-          p.previousApps ? "التطبيقات: " + p.previousApps : null,
-          "الحالة: " + (p.eligible ? "مؤهل للمعاينة ✅" : "غير مؤهل حالياً ❌"),
-          "لغة التسجيل: " + (lang === "ar" ? "العربية" : "English"),
-          "وقت التسجيل: " + nowRiyadh()
-        ].filter(Boolean).join("\n");
+        p.summary = composeMessage(label, p, [
+          "• الجنسية: " + p.nationality,
+          "• الإقامة سارية: " + yn(getValue(form, "residencyValid")),
+          "• انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
+          "• الرخصة سارية: " + yn(getValue(form, "licenseValid")),
+          "• يمتلك سيارة: " + yn(getValue(form, "hasCar")),
+          "• عمل سابقاً في التوصيل: " + yn(worked),
+          p.previousApps ? "• التطبيقات السابقة: " + p.previousApps : null,
+          attachmentsLine(files),
+          "• الحالة: " + (p.eligible ? "مؤهل للمعاينة ✅" : "غير مؤهل حالياً ❌"),
+          "• لغة التسجيل: " + (lang === "ar" ? "العربية" : "English"),
+          "• تاريخ التقديم: " + p.submittedAtText
+        ]);
         return p;
       },
       function (p) {
@@ -767,10 +914,13 @@ window.addEventListener("error", function (e) {
         { name: "iqamaExpiry", msg: "e.expiry" },
         { name: "licenseType", msg: "e.licenseType" },
         { name: "nationality", msg: "e.nationality" },
-        { name: "workedBefore", msg: "e.choose" }
+        { name: "workedBefore", msg: "e.choose" },
+        { name: "iqamaImage", msg: "e.file", file: true },
+        { name: "licenseImage", msg: "e.file", file: true }
       ],
       function () {
         var p = basePayload("keeta", form);
+        var files = collectFiles(form);
         p.profession = getValue(form, "profession");
         p.sponsorTransfers = getValue(form, "sponsorTransfers");
         p.iqamaExpiry = getValue(form, "iqamaExpiry");
@@ -780,20 +930,18 @@ window.addEventListener("error", function (e) {
         p.workedBeforeKeeta = getValue(form, "workedBefore") === "yes";
         p.requiresInspection = true;
 
-        p.summary = [
-          "📋 طلب تسجيل جديد – كيتا",
-          "الاسم: " + p.name,
-          "الجوال: +" + p.phone,
-          "الجنسية: " + p.nationality,
-          "المهنة في الإقامة: " + p.profession,
-          "عدد نقلات الكفالة: " + p.sponsorTransfers,
-          "انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
-          "نوع الرخصة: " + p.licenseTypeLabel,
-          "عمل سابقاً في كيتا: " + yn(getValue(form, "workedBefore")),
-          "يتطلب معاينة ⚠️",
-          "لغة التسجيل: " + (lang === "ar" ? "العربية" : "English"),
-          "وقت التسجيل: " + nowRiyadh()
-        ].join("\n");
+        p.summary = composeMessage("كيتا", p, [
+          "• الجنسية: " + p.nationality,
+          "• المهنة في الإقامة: " + p.profession,
+          "• عدد نقلات الكفالة: " + p.sponsorTransfers,
+          "• انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
+          "• نوع الرخصة: " + p.licenseTypeLabel,
+          "• عمل سابقاً في كيتا: " + yn(getValue(form, "workedBefore")),
+          attachmentsLine(files),
+          "• يتطلب معاينة ⚠️",
+          "• لغة التسجيل: " + (lang === "ar" ? "العربية" : "English"),
+          "• تاريخ التقديم: " + p.submittedAtText
+        ]);
         return p;
       },
       function (p) { showStatus(statusEl, "ok", "s.keeta", p.summary); }
