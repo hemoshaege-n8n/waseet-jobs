@@ -136,6 +136,12 @@
   .btn.secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--primary); }
   .btn.wa { margin-top: 12px; background: #1f8f4e; color: #fff; }
 
+  .done { text-align: center; padding: 34px 20px; }
+  .done .done-icon { font-size: 2.6rem; line-height: 1; margin-bottom: 8px; }
+  .done h2 { margin: 0 0 8px; font-size: 1.4rem; }
+  .done p { margin: 0 0 18px; color: var(--muted); }
+  .linkbtn { font: inherit; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 8px 12px; }
+
   [hidden] { display: none !important; }
   #jserr { background: #fff3cd; color: #5c3b00; padding: 12px 16px; font-size: .9rem; line-height: 1.6; text-align: center; direction: ltr; }
   #jserr small { display: block; opacity: .8; word-break: break-all; }
@@ -294,6 +300,13 @@ window.addEventListener("error", function (e) {
     </form>
   </section>
 
+  <section class="card done" id="done-card" role="status" aria-live="polite" hidden>
+    <div class="done-icon" aria-hidden="true">✅</div>
+    <h2 data-i18n="done.title">تم رفع طلبك</h2>
+    <p data-i18n="done.msg">سيتم مراجعة طلبك، وإرسال موقع المعاينة إليك في حال تم قبولك. لا حاجة لتقديم الطلب مرة أخرى.</p>
+    <button type="button" class="linkbtn" id="new-app" data-i18n="done.new">تقديم طلب جديد</button>
+  </section>
+
   <datalist id="cities"></datalist>
 
   <footer data-i18n="footer">مؤسسة وسيط الشرق للخدمات اللوجستية. بياناتك تُستخدم لأغراض التسجيل فقط.</footer>
@@ -304,7 +317,7 @@ window.addEventListener("error", function (e) {
   "use strict";
 
   /* ===================== الإعدادات / Settings ===================== */
-  var WEBHOOK_URL = "https://ibrahim-system.fr-5.instapods.app/webhook/waseet-signup";
+  var WEBHOOK_URL = "PUT_YOUR_N8N_WEBHOOK_URL_HERE";
 
   // رقم واتساب الخاص بك بصيغة دولية بدون + (للزر الاحتياطي فقط)
   var OWNER_WHATSAPP = "";
@@ -401,6 +414,9 @@ window.addEventListener("error", function (e) {
       "e.profession": "اكتب المهنة كما في الإقامة",
       "e.transfers": "اختر عدد النقلات",
       "e.licenseType": "اختر نوع الرخصة",
+      "done.title": "تم رفع طلبك",
+      "done.msg": "سيتم مراجعة طلبك، وإرسال موقع المعاينة إليك في حال تم قبولك. لا حاجة لتقديم الطلب مرة أخرى.",
+      "done.new": "تقديم طلب جديد",
       "f.city": "المدينة الحالية",
       "ph.city": "مثال: الدمام",
       "e.city": "اكتب مدينتك الحالية",
@@ -496,6 +512,9 @@ window.addEventListener("error", function (e) {
       "e.profession": "Enter the profession on your Iqama",
       "e.transfers": "Select the number of transfers",
       "e.licenseType": "Select your license type",
+      "done.title": "Your application has been submitted",
+      "done.msg": "It will be reviewed, and the inspection location will be sent to you if you are accepted. There is no need to apply again.",
+      "done.new": "Submit a new application",
       "f.city": "Current city",
       "ph.city": "e.g. Dammam",
       "e.city": "Enter your current city",
@@ -677,9 +696,36 @@ window.addEventListener("error", function (e) {
   /* ---------- تبديل الشركة ---------- */
   var tabs = $$(".switch button");
   var KEYS = ["ninja", "keeta", "toyou", "hunger"];
+  var current = "ninja";
+  var isDone = false;
+  var DONE_KEY = "wa_done";
+  var DONE_DAYS = 30;
+
+  function recentlyDone() {
+    try {
+      var ts = parseInt(localStorage.getItem(DONE_KEY) || "0", 10);
+      return ts > 0 && (Date.now() - ts) < DONE_DAYS * 86400000;
+    } catch (e) { return false; }
+  }
+
+  function renderDone() {
+    $(".switch").hidden = isDone;
+    $(".lead").hidden = isDone;
+    $("#done-card").hidden = !isDone;
+    KEYS.forEach(function (k) { $("#panel-" + k).hidden = isDone || k !== current; });
+    if (isDone) { try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+
+  function showDone() {
+    try { localStorage.setItem(DONE_KEY, String(Date.now())); } catch (e) {}
+    isDone = true;
+    renderDone();
+  }
+
   function selectCompany(company) {
+    current = company;
     tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.company === company)); });
-    KEYS.forEach(function (k) { $("#panel-" + k).hidden = k !== company; });
+    KEYS.forEach(function (k) { $("#panel-" + k).hidden = isDone || k !== company; });
     try { history.replaceState(null, "", location.search + "#" + company); } catch (e) {}
   }
   tabs.forEach(function (b) {
@@ -881,7 +927,8 @@ window.addEventListener("error", function (e) {
       "• الجوال: " + p.phone,
       p.details,
       "",
-      "✅ للقبول: رد على هذه الرسالة بكلمة (موافق) أو (مقبول) ليصل المتقدم موقع المكتب."
+      "✅ للقبول: رد على هذه الرسالة بكلمة (موافق) أو (مقبول) ليصل المتقدم موقع المكتب.",
+      "❌ للرفض: رد على هذه الرسالة بكلمة (مرفوض) ليصل المتقدم رسالة اعتذار."
     ].join("\n");
   }
 
@@ -1025,9 +1072,7 @@ window.addEventListener("error", function (e) {
         ]);
         return p;
       },
-      function (p) {
-        showStatus(statusEl, p.eligible ? "ok" : "warn", p.eligible ? "s.eligible" : "s.notEligible", p.summary);
-      }
+      function () { showDone(); }
     );
   }
 
@@ -1076,7 +1121,7 @@ window.addEventListener("error", function (e) {
         ]);
         return p;
       },
-      function (p) { showStatus(statusEl, "ok", "s.keeta", p.summary); }
+      function () { showDone(); }
     );
   }
 
@@ -1088,7 +1133,14 @@ window.addEventListener("error", function (e) {
   applyLang();
 
   var h = (location.hash || "").replace("#", "");
+  isDone = recentlyDone();
   selectCompany(KEYS.indexOf(h) > -1 ? h : "ninja");
+  renderDone();
+
+  $("#new-app").addEventListener("click", function () {
+    try { localStorage.removeItem(DONE_KEY); } catch (e) {}
+    location.reload();
+  });
 })();
 </script>
 </body>
