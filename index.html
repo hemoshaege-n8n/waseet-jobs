@@ -74,7 +74,7 @@
   .lead { margin: 0 0 22px; color: var(--muted); }
 
   .switch {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
     background: var(--surface); border: 1px solid var(--line);
     border-radius: var(--radius); padding: 6px; margin-bottom: 18px;
   }
@@ -84,6 +84,7 @@
     transition: background .15s, color .15s;
   }
   .switch button[aria-selected="true"] { background: var(--primary); color: var(--primary-ink); }
+  @media (min-width: 520px) { .switch { grid-template-columns: repeat(4, 1fr); } }
 
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 18px; }
 
@@ -180,6 +181,7 @@ window.addEventListener("error", function (e) {
     <button type="button" role="tab" id="tab-ninja" aria-selected="true" aria-controls="panel-ninja" data-company="ninja" data-i18n="tab.ninja">نينجا</button>
     <button type="button" role="tab" id="tab-keeta" aria-selected="false" aria-controls="panel-keeta" data-company="keeta" data-i18n="tab.keeta">كيتا</button>
     <button type="button" role="tab" id="tab-toyou" aria-selected="false" aria-controls="panel-toyou" data-company="toyou" data-i18n="tab.toyou">تويو</button>
+    <button type="button" role="tab" id="tab-hunger" aria-selected="false" aria-controls="panel-hunger" data-company="hunger" data-i18n="tab.hunger">هنقرستيشن</button>
   </div>
 
   <section class="card" id="panel-ninja" role="tabpanel" aria-labelledby="tab-ninja">
@@ -188,6 +190,10 @@ window.addEventListener("error", function (e) {
 
   <section class="card" id="panel-toyou" role="tabpanel" aria-labelledby="tab-toyou" hidden>
     <form id="form-toyou" novalidate></form>
+  </section>
+
+  <section class="card" id="panel-hunger" role="tabpanel" aria-labelledby="tab-hunger" hidden>
+    <form id="form-hunger" novalidate></form>
   </section>
 
   <section class="card" id="panel-keeta" role="tabpanel" aria-labelledby="tab-keeta" hidden>
@@ -254,6 +260,12 @@ window.addEventListener("error", function (e) {
         <div class="error" data-error-for="nationality"></div>
       </div>
 
+      <div class="field">
+        <label for="keeta-city" data-i18n="f.city">المدينة الحالية</label>
+        <input type="text" id="keeta-city" name="city" list="cities" autocomplete="address-level2" data-i18n-ph="ph.city" placeholder="مثال: الدمام">
+        <div class="error" data-error-for="city"></div>
+      </div>
+
       <fieldset class="field">
         <legend data-i18n="q.workedKeeta">هل سبق لك العمل في كيتا؟</legend>
         <div class="chips">
@@ -282,6 +294,8 @@ window.addEventListener("error", function (e) {
     </form>
   </section>
 
+  <datalist id="cities"></datalist>
+
   <footer data-i18n="footer">مؤسسة وسيط الشرق للخدمات اللوجستية. بياناتك تُستخدم لأغراض التسجيل فقط.</footer>
 </div>
 
@@ -304,22 +318,35 @@ window.addEventListener("error", function (e) {
   // مفاتيح الشروط (النصوص في القاموس بالأسفل)
   var COMPANIES = {
     ninja: ["c.iqama", "c.license", "c.target.ninja", "c.hours", "c.days28", "c.inspection"],
-    toyou: ["c.iqama", "c.license", "c.target.toyou", "c.weekend", "c.bonus", "c.hours", "c.days26", "c.inspection"]
+    toyou: ["c.iqama", "c.license", "c.target.toyou", "c.weekend", "c.bonus", "c.hours", "c.days26", "c.inspection"],
+    "hunger.freelance": ["c.iqama", "c.license", "c.free.model", "c.free.days", "c.hours", "c.car.required", "c.contract5.free", "c.inspection"],
+    "hunger.salary": ["c.iqama", "c.license", "c.sal.pay", "c.sal.target", "c.days28", "c.hours12", "c.sal.car", "c.contract5.sal", "c.inspection"]
   };
 
   // ملخص واتساب الذي يصلك يبقى بالعربية دائماً
-  var COMPANY_AR = { ninja: "نينجا", keeta: "كيتا", toyou: "تويو" };
+  var COMPANY_AR = { ninja: "نينجا", keeta: "كيتا", toyou: "تويو", hunger: "هنقرستيشن" };
+  var WORK_TYPE_AR = { freelance: "فري لانسر", salary: "نظام الراتب" };
+
+  // اقتراحات المدن (يمكن للمندوب كتابة أي مدينة أخرى)
+  var CITIES = [
+    ["الدمام", "Dammam"], ["الخبر", "Khobar"], ["الظهران", "Dhahran"], ["الجبيل", "Jubail"],
+    ["القطيف", "Qatif"], ["الأحساء", "Al-Ahsa"], ["حفر الباطن", "Hafar Al-Batin"],
+    ["الرياض", "Riyadh"], ["جدة", "Jeddah"], ["مكة المكرمة", "Makkah"], ["المدينة المنورة", "Madinah"],
+    ["الطائف", "Taif"], ["بريدة", "Buraidah"], ["تبوك", "Tabuk"], ["أبها", "Abha"],
+    ["خميس مشيط", "Khamis Mushait"], ["حائل", "Hail"], ["جازان", "Jazan"], ["نجران", "Najran"],
+    ["ينبع", "Yanbu"], ["الخرج", "Al-Kharj"]
+  ];
   var KEETA_LICENSES_AR = { private: "خاص", public: "عام", light_transport: "نقل خفيف", motorcycle: "دراجة نارية" };
 
   var I18N = {
     ar: {
       title: "سجّل كمندوب توصيل – وسيط الشرق للخدمات اللوجستية",
-      metaDesc: "قدّم الآن للعمل كمندوب توصيل مع نينجا أو كيتا أو تويو عبر مؤسسة وسيط الشرق للخدمات اللوجستية.",
+      metaDesc: "قدّم الآن للعمل كمندوب توصيل مع نينجا أو كيتا أو تويو أو هنقرستيشن عبر مؤسسة وسيط الشرق للخدمات اللوجستية.",
       brandAlt: "شعار مؤسسة وسيط الشرق للخدمات اللوجستية",
       h1: "سجّل كمندوب توصيل",
       lead: "اختر الشركة التي تريد العمل معها، ثم أجب عن الأسئلة. يستغرق التسجيل دقيقة واحدة.",
       tabsLabel: "اختر الشركة",
-      "tab.ninja": "نينجا", "tab.keeta": "كيتا", "tab.toyou": "تويو",
+      "tab.ninja": "نينجا", "tab.keeta": "كيتا", "tab.toyou": "تويو", "tab.hunger": "هنقرستيشن",
       footer: "مؤسسة وسيط الشرق للخدمات اللوجستية. بياناتك تُستخدم لأغراض التسجيل فقط.",
 
       "f.name": "الاسم", "f.phone": "رقم الجوال", "f.nationality": "الجنسية",
@@ -374,6 +401,25 @@ window.addEventListener("error", function (e) {
       "e.profession": "اكتب المهنة كما في الإقامة",
       "e.transfers": "اختر عدد النقلات",
       "e.licenseType": "اختر نوع الرخصة",
+      "f.city": "المدينة الحالية",
+      "ph.city": "مثال: الدمام",
+      "e.city": "اكتب مدينتك الحالية",
+      "f.workType": "اختر نظام العمل",
+      "wt.freelance": "فري لانسر",
+      "wt.salary": "نظام الراتب",
+      "e.workType": "اختر نظام العمل",
+      "cond.title.hunger.freelance": "شروط التقديم على هنقرستيشن (فري لانسر)",
+      "cond.title.hunger.salary": "شروط التقديم على هنقرستيشن (نظام الراتب)",
+      "c.free.model": "نظام فري لانسر: بدون تارقت شهري محدد",
+      "c.free.days": "أيام العمل: غير محددة",
+      "c.car.required": "امتلاك سيارة (شرط أساسي)",
+      "c.contract5.free": "عقد استمرار في العمل لمدة 5 أشهر على الأقل",
+      "c.sal.pay": "الراتب: 2000 ريال",
+      "c.sal.target": "التارقت الشهري: 500 طلب",
+      "c.hours12": "ساعات العمل: 12 ساعة في اليوم",
+      "c.sal.car": "توفير السيارة والبنزين",
+      "c.contract5.sal": "عقد عمل لمدة 5 أشهر على الأقل",
+      "btn.submit.hunger": "أرسل طلب هنقرستيشن",
       "f.iqamaImage": "صورة الإقامة",
       "f.licenseImage": "صورة الرخصة",
       "f.registrationImage": "صورة استمارة السيارة",
@@ -383,19 +429,19 @@ window.addEventListener("error", function (e) {
       "e.fileBig": "حجم الصورة كبير جداً، اختر صورة أصغر",
 
       "s.eligible": "تم استلام طلبك. سيصلك موقع المكتب على جوالك للمعاينة.",
-      "s.notEligible": "تم استلام طلبك. يلزم أن تكون الإقامة والرخصة سارية للقبول. حدّث بياناتك ثم قدّم من جديد.",
+      "s.notEligible": "تم استلام طلبك. للقبول يلزم أن تكون الإقامة والرخصة سارية، وأن تمتلك سيارة في نظام الفري لانسر. حدّث بياناتك ثم قدّم من جديد.",
       "s.keeta": "تم استلام طلبك. كيتا تتطلب معاينة، وسنتواصل معك لتحديد الموعد.",
       "s.fail": "تعذّر إرسال الطلب. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."
     },
 
     en: {
       title: "Register as a delivery courier – Waseet Alsharq for Logistic Services",
-      metaDesc: "Apply now to work as a delivery courier with Ninja, Keeta or Toyou through Waseet Alsharq for Logistic Services.",
+      metaDesc: "Apply now to work as a delivery courier with Ninja, Keeta, Toyou or HungerStation through Waseet Alsharq for Logistic Services.",
       brandAlt: "Waseet Alsharq for Logistic Services logo",
       h1: "Register as a delivery courier",
       lead: "Choose the company you want to work with, then answer the questions. It takes about a minute.",
       tabsLabel: "Choose a company",
-      "tab.ninja": "Ninja", "tab.keeta": "Keeta", "tab.toyou": "Toyou",
+      "tab.ninja": "Ninja", "tab.keeta": "Keeta", "tab.toyou": "Toyou", "tab.hunger": "HungerStation",
       footer: "Waseet Alsharq for Logistic Services. Your data is used for registration only.",
 
       "f.name": "Name", "f.phone": "Mobile number", "f.nationality": "Nationality",
@@ -450,6 +496,25 @@ window.addEventListener("error", function (e) {
       "e.profession": "Enter the profession on your Iqama",
       "e.transfers": "Select the number of transfers",
       "e.licenseType": "Select your license type",
+      "f.city": "Current city",
+      "ph.city": "e.g. Dammam",
+      "e.city": "Enter your current city",
+      "f.workType": "Choose the work system",
+      "wt.freelance": "Freelancer",
+      "wt.salary": "Salary system",
+      "e.workType": "Choose the work system",
+      "cond.title.hunger.freelance": "Requirements to apply to HungerStation (Freelancer)",
+      "cond.title.hunger.salary": "Requirements to apply to HungerStation (Salary system)",
+      "c.free.model": "Freelancer system: no fixed monthly target",
+      "c.free.days": "Working days: not fixed",
+      "c.car.required": "You must own a car (required)",
+      "c.contract5.free": "A commitment contract to keep working for at least 5 months",
+      "c.sal.pay": "Salary: SAR 2,000",
+      "c.sal.target": "Monthly target: 500 orders",
+      "c.hours12": "Working hours: 12 hours per day",
+      "c.sal.car": "Car and fuel are provided",
+      "c.contract5.sal": "An employment contract for at least 5 months",
+      "btn.submit.hunger": "Submit HungerStation application",
       "f.iqamaImage": "Iqama photo",
       "f.licenseImage": "Driving license photo",
       "f.registrationImage": "Vehicle registration (Istimara) photo",
@@ -459,7 +524,7 @@ window.addEventListener("error", function (e) {
       "e.fileBig": "The image is too large, choose a smaller one",
 
       "s.eligible": "We received your application. The office location will be sent to your mobile for the inspection.",
-      "s.notEligible": "We received your application. A valid Iqama and driving license are required for acceptance. Update your documents, then apply again.",
+      "s.notEligible": "We received your application. A valid Iqama and driving license are required for acceptance, plus owning a car for the Freelancer system. Update your details, then apply again.",
       "s.keeta": "We received your application. Keeta requires an inspection, and we will contact you to schedule it.",
       "s.fail": "We couldn't send your application. Check your internet connection and try again."
     }
@@ -492,6 +557,15 @@ window.addEventListener("error", function (e) {
     $$("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.dataset.i18nAlt); });
     $$("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     document.title = t("title");
+    var dl = $("#cities");
+    if (dl) {
+      dl.innerHTML = "";
+      CITIES.forEach(function (c) {
+        var o = document.createElement("option");
+        o.value = c[lang === "ar" ? 0 : 1];
+        dl.appendChild(o);
+      });
+    }
     var md = $('meta[name="description"]');
     if (md) md.setAttribute("content", t("metaDesc"));
     $$(".langbar button").forEach(function (b) {
@@ -515,10 +589,30 @@ window.addEventListener("error", function (e) {
       '</div>';
   }
 
+  function condItems(k) {
+    return COMPANIES[k].map(function (c) { return '<li data-i18n="' + c + '"></li>'; }).join("");
+  }
+
   function courierFormHTML(key) {
-    var items = COMPANIES[key].map(function (k) { return '<li data-i18n="' + k + '"></li>'; }).join("");
+    var isHunger = key === "hunger";
+    var notices = isHunger
+      ? ["freelance", "salary"].map(function (wt) {
+          return '<div class="notice" data-cond="' + wt + '" hidden><strong data-i18n="cond.title.hunger.' + wt + '"></strong><ul>' + condItems("hunger." + wt) + '</ul></div>';
+        }).join("")
+      : '<div class="notice"><strong data-i18n="cond.title.' + key + '"></strong><ul>' + condItems(key) + '</ul></div>';
+
+    var typeField = isHunger
+      ? '<fieldset class="field"><legend data-i18n="f.workType"></legend>' +
+          '<div class="chips">' +
+            '<label class="chip"><input type="radio" name="workType" value="freelance"><span data-i18n="wt.freelance"></span></label>' +
+            '<label class="chip"><input type="radio" name="workType" value="salary"><span data-i18n="wt.salary"></span></label>' +
+          '</div><div class="error" data-error-for="workType"></div></fieldset>'
+      : '';
+
     return '' +
       '<div class="trap" aria-hidden="true"><label>Leave empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>' +
+
+      typeField +
 
       '<div class="field"><label for="' + key + '-name" data-i18n="f.name"></label>' +
         '<input type="text" id="' + key + '-name" name="name" autocomplete="name">' +
@@ -532,9 +626,13 @@ window.addEventListener("error", function (e) {
         '<input type="text" id="' + key + '-nationality" name="nationality" autocomplete="country-name">' +
         '<div class="error" data-error-for="nationality"></div></div>' +
 
-      '<div class="notice"><strong data-i18n="cond.title.' + key + '"></strong><ul>' + items + '</ul></div>' +
+      '<div class="field"><label for="' + key + '-city" data-i18n="f.city"></label>' +
+        '<input type="text" id="' + key + '-city" name="city" list="cities" autocomplete="address-level2" data-i18n-ph="ph.city">' +
+        '<div class="error" data-error-for="city"></div></div>' +
 
-      '<button type="button" class="btn secondary" data-unlock data-i18n="unlock" aria-expanded="false" aria-controls="' + key + '-questions"></button>' +
+      notices +
+
+      '<button type="button" class="btn secondary" data-unlock' + (isHunger ? ' hidden' : '') + ' data-i18n="unlock" aria-expanded="false" aria-controls="' + key + '-questions"></button>' +
 
       '<div id="' + key + '-questions" hidden style="margin-top:20px">' +
 
@@ -548,7 +646,7 @@ window.addEventListener("error", function (e) {
         '<fieldset class="field"><legend data-i18n="q.license"></legend>' + yesNo("licenseValid") +
           '<div class="error" data-error-for="licenseValid"></div></fieldset>' +
 
-        '<fieldset class="field"><legend data-i18n="q.car"></legend>' + yesNo("hasCar") +
+        '<fieldset class="field" data-car><legend data-i18n="q.car"></legend>' + yesNo("hasCar") +
           '<div class="error" data-error-for="hasCar"></div></fieldset>' +
 
         '<fieldset class="field"><legend data-i18n="q.worked"></legend>' + yesNo("workedBefore") +
@@ -578,7 +676,7 @@ window.addEventListener("error", function (e) {
 
   /* ---------- تبديل الشركة ---------- */
   var tabs = $$(".switch button");
-  var KEYS = ["ninja", "keeta", "toyou"];
+  var KEYS = ["ninja", "keeta", "toyou", "hunger"];
   function selectCompany(company) {
     tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.company === company)); });
     KEYS.forEach(function (k) { $("#panel-" + k).hidden = k !== company; });
@@ -755,6 +853,7 @@ window.addEventListener("error", function (e) {
       name: getValue(form, "name"),
       phone: normalizePhone(getValue(form, "phone")),
       nationality: getValue(form, "nationality"),
+      city: getValue(form, "city"),
       submittedAt: new Date().toISOString(),
       submittedAtText: nowRiyadh(),
       pageUrl: location.href.split("#")[0].split("?")[0],
@@ -817,75 +916,106 @@ window.addEventListener("error", function (e) {
     });
   }
 
-  /* ---------- نماذج نينجا وتويو ---------- */
+  /* ---------- نماذج نينجا وتويو وهنقرستيشن ---------- */
   function setupCourier(key) {
+    var isHunger = key === "hunger";
     var form = $("#form-" + key);
     form.innerHTML = courierFormHTML(key);
     var statusEl = $("#" + key + "-status");
     var label = COMPANY_AR[key];
 
     var unlock = $("[data-unlock]", form);
+    var unlocked = false;
+    var carField = $("[data-car]", form);
+    var regField = $("[data-reg]", form);
+    var appsField = $("[data-apps]", form);
+
+    function workType() { return isHunger ? getValue(form, "workType") : ""; }
+    function carVisible() { return !(isHunger && workType() === "salary"); }
+
+    function syncType() {
+      if (isHunger) {
+        var wt = workType();
+        $$("[data-cond]", form).forEach(function (n) { n.hidden = n.dataset.cond !== wt; });
+        if (wt && !unlocked) unlock.hidden = false;
+      }
+      carField.hidden = !carVisible();
+      regField.hidden = !(carVisible() && getValue(form, "hasCar") === "yes");
+    }
+
     unlock.addEventListener("click", function () {
+      unlocked = true;
       $("#" + key + "-questions").hidden = false;
       unlock.hidden = true;
       unlock.setAttribute("aria-expanded", "true");
+      syncType();
       var first = $("#" + key + "-questions input");
       if (first) first.focus();
     });
 
-    var appsField = $("[data-apps]", form);
+    $$('input[name="workType"]', form).forEach(function (r) { r.addEventListener("change", syncType); });
+    $$('input[name="hasCar"]', form).forEach(function (r) { r.addEventListener("change", syncType); });
     $$('input[name="workedBefore"]', form).forEach(function (r) {
       r.addEventListener("change", function () {
         appsField.hidden = getValue(form, "workedBefore") !== "yes";
       });
     });
 
-    var regField = $("[data-reg]", form);
-    $$('input[name="hasCar"]', form).forEach(function (r) {
-      r.addEventListener("change", function () {
-        regField.hidden = getValue(form, "hasCar") !== "yes";
-      });
-    });
-
     wire(
       form, statusEl,
       function () {
-        var rules = [
+        var rules = [];
+        if (isHunger) rules.push({ name: "workType", msg: "e.workType" });
+        rules.push(
           { name: "name", msg: "e.name" },
           { name: "phone", msg: "e.phone" },
           { name: "nationality", msg: "e.nationality" },
+          { name: "city", msg: "e.city" },
           { name: "residencyValid", msg: "e.choose" },
           { name: "iqamaExpiry", msg: "e.expiry" },
-          { name: "licenseValid", msg: "e.choose" },
-          { name: "hasCar", msg: "e.choose" },
-          { name: "workedBefore", msg: "e.choose" }
-        ];
+          { name: "licenseValid", msg: "e.choose" }
+        );
+        if (carVisible()) rules.push({ name: "hasCar", msg: "e.choose" });
+        rules.push({ name: "workedBefore", msg: "e.choose" });
         if (getValue(form, "workedBefore") === "yes") rules.push({ name: "apps", msg: "e.apps" });
         rules.push({ name: "iqamaImage", msg: "e.file", file: true });
         rules.push({ name: "licenseImage", msg: "e.file", file: true });
-        if (getValue(form, "hasCar") === "yes") rules.push({ name: "registrationImage", msg: "e.file", file: true });
+        if (carVisible() && getValue(form, "hasCar") === "yes") {
+          rules.push({ name: "registrationImage", msg: "e.file", file: true });
+        }
         return rules;
       },
       function () {
         var p = basePayload(key, form);
         var worked = getValue(form, "workedBefore");
         var files = collectFiles(form);
+        var wt = workType();
+        var carProvided = isHunger && wt === "salary";
+        var appLabel = isHunger ? label + " (" + WORK_TYPE_AR[wt] + ")" : label;
+
+        if (isHunger) {
+          p.workType = wt;
+          p.workTypeLabel = WORK_TYPE_AR[wt];
+        }
         p.residencyValid = getValue(form, "residencyValid") === "yes";
         p.iqamaExpiry = getValue(form, "iqamaExpiry");
         p.iqamaExpired = new Date(p.iqamaExpiry + "T23:59:59") < new Date();
         p.licenseValid = getValue(form, "licenseValid") === "yes";
-        p.hasCar = getValue(form, "hasCar") === "yes";
+        p.hasCar = carProvided ? false : getValue(form, "hasCar") === "yes";
+        p.carProvided = carProvided;
         p.workedBeforeDeliveryApps = worked === "yes";
         p.previousApps = worked === "yes" ? getValue(form, "apps") : "";
-        p.eligible = p.residencyValid && p.licenseValid && !p.iqamaExpired;
+        var carRequired = isHunger && wt === "freelance";
+        p.eligible = p.residencyValid && p.licenseValid && !p.iqamaExpired && (!carRequired || p.hasCar);
         p.requiresInspection = true;
 
-        p.summary = composeMessage(label, p, [
+        p.summary = composeMessage(appLabel, p, [
           "• الجنسية: " + p.nationality,
+          "• المدينة الحالية: " + p.city,
           "• الإقامة سارية: " + yn(getValue(form, "residencyValid")),
           "• انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
           "• الرخصة سارية: " + yn(getValue(form, "licenseValid")),
-          "• يمتلك سيارة: " + yn(getValue(form, "hasCar")),
+          carProvided ? "• السيارة: توفرها الشركة" : "• يمتلك سيارة: " + yn(getValue(form, "hasCar")),
           "• عمل سابقاً في التوصيل: " + yn(worked),
           p.previousApps ? "• التطبيقات السابقة: " + p.previousApps : null,
           attachmentsLine(files),
@@ -914,6 +1044,7 @@ window.addEventListener("error", function (e) {
         { name: "iqamaExpiry", msg: "e.expiry" },
         { name: "licenseType", msg: "e.licenseType" },
         { name: "nationality", msg: "e.nationality" },
+        { name: "city", msg: "e.city" },
         { name: "workedBefore", msg: "e.choose" },
         { name: "iqamaImage", msg: "e.file", file: true },
         { name: "licenseImage", msg: "e.file", file: true }
@@ -932,6 +1063,7 @@ window.addEventListener("error", function (e) {
 
         p.summary = composeMessage("كيتا", p, [
           "• الجنسية: " + p.nationality,
+          "• المدينة الحالية: " + p.city,
           "• المهنة في الإقامة: " + p.profession,
           "• عدد نقلات الكفالة: " + p.sponsorTransfers,
           "• انتهاء الإقامة: " + p.iqamaExpiry + (p.iqamaExpired ? " (منتهية)" : ""),
@@ -951,6 +1083,7 @@ window.addEventListener("error", function (e) {
   /* ---------- تشغيل ---------- */
   setupCourier("ninja");
   setupCourier("toyou");
+  setupCourier("hunger");
   setupKeeta();
   applyLang();
 
